@@ -6,3 +6,4 @@ pwdlib[argon2]
 PyJWT
 fastapi-mail
 alembic
+psycopg2-binary
