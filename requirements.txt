@@ -1,0 +1,8 @@
+fastapi[standard]
+pydantic
+sqlalchemy
+pydantic_settings
+pwdlib[argon2]
+PyJWT
+fastapi-mail
+alembic
