@@ -61,5 +61,7 @@ def is_authenticated(request:Request, db:Session):
 
     user_id = data.get("_id")
     user = db.query(UserModel).filter(UserModel.id == user_id).first()
+    if not user:
+        return HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
     
     return user
