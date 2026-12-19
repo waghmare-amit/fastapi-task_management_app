@@ -6,6 +6,6 @@ class Settings(BaseSettings):
     DB_CONNECTION : str
     SECRET_KEY : str
     ALGORITHM : str
-    ACCESS_TOKEN_EXPIRE_MINUTES : int
+    EXP_TIME : int
 
 settings = Settings()
