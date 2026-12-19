@@ -1,4 +1,4 @@
+from src.user.dtos import UserSchema
 
-
-def register_user():
-    return "successful"
+def register_user(body:UserSchema):
+    return body
