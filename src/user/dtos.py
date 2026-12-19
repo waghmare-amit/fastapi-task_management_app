@@ -10,6 +10,6 @@ class UserSchema(BaseModel):
 class UserResponseSchema(BaseModel):
     id : int
     username : str
-    name : str | None
-    age : int | None
+    name : str
+    age : int 
     email : str
