@@ -1,0 +1,15 @@
+from pydantic import BaseModel, Field
+
+class UserSchema(BaseModel):
+    username : str = Field(min_length=3, max_length=50)
+    password : str = Field(min_length=8, max_length=128)
+    name : str | None = Field(default=None, max_length=120)
+    age : int | None = Field(default=None, ge=0, le=120)
+    email : str
+
+class UserResponseSchema(BaseModel):
+    id : int
+    username : str
+    name : str | None
+    age : int | None
+    email : str
