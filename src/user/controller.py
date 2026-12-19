@@ -59,4 +59,7 @@ def is_authenticated(request:Request, db:Session):
     just_token = token.split(" ")[-1]
     data = jwt.decode(just_token, settings.SECRET_KEY, settings.ALGORITHM)
 
-    return{"token": token}
+    user_id = data.get("_id")
+    user = db.query(UserModel).filter(UserModel.id == user_id).first()
+    
+    return user
