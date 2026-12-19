@@ -52,4 +52,6 @@ def login_user(body:LoginSchema, db:Session):
     return {"token": token}
 
 def is_authenticated(request:Request, db:Session):
-    return "done"
+    token = request.headers.get("authorization")
+
+    return{"token": token}

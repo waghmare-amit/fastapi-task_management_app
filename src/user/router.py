@@ -14,5 +14,5 @@ def login_user(body:LoginSchema, db=Depends(get_db)):
     return controller.login_user(body, db)
 
 @user_routes.get("/is_auth")
-def is_authenticated():
-    return controller.is_authenticated()
+def is_authenticated(request:Request, db=Depends(get_db)):
+    return controller.is_authenticated(request, db)
