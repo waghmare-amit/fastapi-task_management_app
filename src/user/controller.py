@@ -1,6 +1,6 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from src.user.dtos import UserSchema
+from src.user.dtos import UserSchema, LoginSchema
 from src.user.models import UserModel
 from pwdlib import PasswordHash
 
@@ -8,6 +8,8 @@ from pwdlib import PasswordHash
 password_hash = PasswordHash.recommended()
 def get_password_hash(password):
     return password_hash.hash(password)
+def verify_password(plain_password, hashed_password):
+    return password_hash.verify(plain_password, hashed_password)
 
 def register_user(body:UserSchema, db:Session):
     data = body.model_dump()
@@ -34,5 +36,11 @@ def register_user(body:UserSchema, db:Session):
 
     return new_user
 
-def login_user():
-    return "login done"
+def login_user(body:LoginSchema, db:Session):
+    user = db.query(UserModel).filter(UserModel.username == body.username).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong username")
+    if not verify_password(body.password, user.hashed_password):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong password")
+
+    return body

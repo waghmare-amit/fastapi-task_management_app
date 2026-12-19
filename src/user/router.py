@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from src.user import controller
-from src.user.dtos import UserSchema, UserResponseSchema
+from src.user.dtos import UserSchema, UserResponseSchema, LoginSchema
 from src.utils.db import get_db
 
 user_routes = APIRouter(prefix="/user")
@@ -10,5 +10,5 @@ def register_user(body:UserSchema, db=Depends(get_db)):
     return controller.register_user(body, db)
 
 @user_routes.post("/login")
-def login_user():
-    return controller.login_user()
+def login_user(body:LoginSchema, db=Depends(get_db)):
+    return controller.login_user(body, db)
