@@ -10,6 +10,6 @@ def get_db():
     session = LocalSession()
 
     try:
-        yield session()
+        yield session
     finally:
         session.close()
