@@ -1,4 +1,4 @@
-from fastapi import HTTPException, status
+from fastapi import HTTPException, status, Request
 from sqlalchemy.orm import Session
 from src.user.dtos import UserSchema, LoginSchema
 from src.user.models import UserModel
@@ -46,8 +46,10 @@ def login_user(body:LoginSchema, db:Session):
     if not verify_password(body.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong password")
 
-    exp_time = datetime.now() + timedelta(seconds=30)
-
-    token = jwt.encode({"_id":user.id, "exp_time":exp_time.timestamp()}, settings.SECRET_KEY, settings.ALGORITHM)
+    exp_time = datetime.now() + timedelta(seconds=settings.EXP_TIME)
+    token = jwt.encode({"_id":user.id, "exp":exp_time}, settings.SECRET_KEY, settings.ALGORITHM)
 
     return {"token": token}
+
+def is_authenticated(request:Request, db:Session):
+    return "done"

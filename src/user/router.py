@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from src.user import controller
 from src.user.dtos import UserSchema, UserResponseSchema, LoginSchema
 from src.utils.db import get_db
@@ -12,3 +12,7 @@ def register_user(body:UserSchema, db=Depends(get_db)):
 @user_routes.post("/login")
 def login_user(body:LoginSchema, db=Depends(get_db)):
     return controller.login_user(body, db)
+
+@user_routes.get("/is_auth")
+def is_authenticated():
+    return controller.is_authenticated()
