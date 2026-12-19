@@ -13,6 +13,3 @@ def register_user(body:UserSchema, db=Depends(get_db)):
 def login_user(body:LoginSchema, db=Depends(get_db)):
     return controller.login_user(body, db)
 
-@user_routes.get("/is_auth")
-def is_authenticated(request:Request, db=Depends(get_db)):
-    return controller.is_authenticated(request, db)
