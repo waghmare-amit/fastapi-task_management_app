@@ -1,3 +1,4 @@
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from src.user.dtos import UserSchema
 from src.user.models import UserModel
@@ -10,6 +11,13 @@ def get_password_hash(password):
 
 def register_user(body:UserSchema, db:Session):
     data = body.model_dump()
+
+    is_user = db.query(UserModel).filter(UserModel.username == body.username).first()
+    if is_user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="username already exists")
+    is_user = db.query(UserModel).filter(UserModel.email == body.email).first()
+    if is_user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="email already exists")
     
     hashed_password = get_password_hash(body.password)
 
