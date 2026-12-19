@@ -33,3 +33,6 @@ def register_user(body:UserSchema, db:Session):
     db.refresh(new_user)
 
     return new_user
+
+def login_user():
+    return "login done"
