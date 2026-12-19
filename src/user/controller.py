@@ -53,5 +53,10 @@ def login_user(body:LoginSchema, db:Session):
 
 def is_authenticated(request:Request, db:Session):
     token = request.headers.get("authorization")
+    if not token:
+        return HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
+
+    just_token = token.split(" ")[-1]
+    data = jwt.decode(just_token, settings.SECRET_KEY, settings.ALGORITHM)
 
     return{"token": token}
