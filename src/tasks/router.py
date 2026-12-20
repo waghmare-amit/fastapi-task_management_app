@@ -1,8 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from src.tasks import controller
+from src.tasks.dtos import TaskSchema, TaskResponseSchema
+from src.utils.db import get_db
+from src.utils.helpers import is_authenticated
 
 task_routes = APIRouter(prefix="/tasks")
 
 @task_routes.post("/create")
-def create_task():
-    return controller.create_task()
+def create_task(body:TaskSchema, db=Depends(get_db), user=Depends(is_authenticated)):
+    return controller.create_task(body, db, user)

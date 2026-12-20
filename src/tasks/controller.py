@@ -1,4 +1,19 @@
+from sqlalchemy.orm import Session
+from src.tasks.dtos import TaskSchema
+from src.user.models import UserModel
+from src.tasks.models import TaskModel
 
+def create_task(body:TaskSchema, db:Session, user:UserModel):
+    data = body.model_dump()
 
-def create_task():
-    return "done"
+    new_task = TaskModel(
+        title = data["title"],
+        description = data["description"],
+        is_completed = data["is_completed"],
+        user_id = user.id
+    )
+    db.add(new_task)
+    db.commit()
+    db.refresh(new_task)
+
+    return new_task
