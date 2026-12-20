@@ -1,8 +1,8 @@
-from pydantic import BaseModel
+from src.utils.db import Base
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 
-class TaskModel(BaseModel):
-    __tablename__ = "user_task"
+class TaskModel(Base):
+    __tablename__ = "user_tasks"
 
     id = Column(Integer, primary_key=True)
     title = Column(String(100), nullable=False)
