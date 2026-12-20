@@ -2,7 +2,7 @@ from src.utils.db import Base
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 
 class TaskModel(Base):
-    __tablename__ = "user_tasks"
+    __tablename__ = "task_table"
 
     id = Column(Integer, primary_key=True)
     title = Column(String(100), nullable=False)
