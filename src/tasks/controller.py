@@ -17,3 +17,6 @@ def create_task(body:TaskSchema, db:Session, user:UserModel):
     db.refresh(new_task)
 
     return new_task
+
+def get_all_tasks():
+    return "done"
