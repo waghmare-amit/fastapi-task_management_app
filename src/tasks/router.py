@@ -3,6 +3,7 @@ from src.tasks import controller
 from src.tasks.dtos import TaskSchema, TaskResponseSchema
 from src.utils.db import get_db
 from src.utils.helpers import is_authenticated
+from typing import List
 
 task_routes = APIRouter(prefix="/tasks")
 
@@ -11,5 +12,5 @@ def create_task(body:TaskSchema, db=Depends(get_db), user=Depends(is_authenticat
     return controller.create_task(body, db, user)
 
 @task_routes.get("/get_all")
-def get_all_tasks():
-    return controller.get_all_tasks()
+def get_all_tasks(db=Depends(get_db), user=Depends(is_authenticated)):
+    return controller.get_all_tasks(db, user)
