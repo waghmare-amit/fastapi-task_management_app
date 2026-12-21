@@ -1,5 +1,6 @@
 from fastapi import HTTPException, status, Request
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from src.user.dtos import UserSchema, LoginSchema
 from src.user.models import UserModel
 from pwdlib import PasswordHash
@@ -15,26 +16,28 @@ def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
 
 def register_user(body:UserSchema, db:Session):
-    data = body.model_dump()
-
     is_user = db.query(UserModel).filter(UserModel.username == body.username).first()
     if is_user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="username already exists")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already exists")
     is_user = db.query(UserModel).filter(UserModel.email == body.email).first()
     if is_user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="email already exists")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
     
     hashed_password = get_password_hash(body.password)
 
     new_user = UserModel(
-        username = data["username"],
+        username = body.username,
         hashed_password = hashed_password,
-        name = data["name"],
-        age = data["age"],
-        email = data["email"]
+        name = body.name,
+        age = body.age,
+        email = body.email
     )
     db.add(new_user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username or email already exists")
     db.refresh(new_user)
 
     return new_user
