@@ -15,6 +15,6 @@ def create_task(body:TaskSchema, db=Depends(get_db), user=Depends(is_authenticat
 def get_all_tasks(db=Depends(get_db), user=Depends(is_authenticated)):
     return controller.get_all_tasks(db, user)
 
-@task_routes.get("/get_one")
-def get_one_task():
-    return controller.get_one_task()
+@task_routes.get("/get_one/{task_id}")
+def get_one_task(task_id:int, db=Depends(get_db)):
+    return controller.get_one_task(task_id, db)

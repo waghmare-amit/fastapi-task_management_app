@@ -1,3 +1,4 @@
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from src.tasks.dtos import TaskSchema
 from src.user.models import UserModel
@@ -26,5 +27,10 @@ def get_all_tasks(db:Session, user:UserModel):
         "data": data
     }
 
-def get_one_task():
-    return "done"
+def get_one_task(task_id:int, db:Session):
+    one_task = db.query(TaskModel).get(task_id)
+
+    if not one_task:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task ID not found")
+
+    return one_task
