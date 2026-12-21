@@ -5,12 +5,10 @@ from src.user.models import UserModel
 from src.tasks.models import TaskModel
 
 def create_task(body:TaskSchema, db:Session, user:UserModel):
-    data = body.model_dump()
-
     new_task = TaskModel(
-        title = data["title"],
-        description = data["description"],
-        is_completed = data["is_completed"],
+        title = body.title,
+        description = body.description,
+        is_completed = body.is_completed,
         user_id = user.id
     )
     db.add(new_task)
