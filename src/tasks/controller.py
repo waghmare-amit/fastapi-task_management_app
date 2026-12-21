@@ -34,3 +34,19 @@ def get_one_task(task_id:int, db:Session):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task ID not found")
 
     return one_task
+
+def update_task(body:TaskSchema, task_id:int, db:Session, user:UserModel):
+    one_task = db.query(TaskModel).filter(TaskModel.id == task_id, TaskModel.user_id == user.id).first()
+
+    if not one_task:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task ID not found or unauthorized user")
+
+    body_data = body.model_dump(exclude_unset=True)
+
+    for field, value in body_data.items():
+        setattr(one_task, field, value)
+    db.commit()
+    db.refresh(one_task)
+
+    return one_task
+    
