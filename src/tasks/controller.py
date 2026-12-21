@@ -21,7 +21,7 @@ def get_all_tasks(skip:int, limit:int, is_completed:bool, db:Session, user:UserM
     query = db.query(TaskModel).filter(TaskModel.user_id == user.id)
     if is_completed is not None:
         query = query.filter(TaskModel.is_completed == is_completed)
-    all_tasks = query.order_by(TaskModel.id.desc()).offset(skip).limit(limit).all()
+    all_tasks = query.order_by(TaskModel.created_at.desc()).offset(skip).limit(limit).all()
 
     return{
         "msg": "All Tasks",
