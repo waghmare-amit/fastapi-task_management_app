@@ -25,3 +25,6 @@ def get_all_tasks(db:Session, user:UserModel):
         "msg": "All Tasks",
         "data": data
     }
+
+def get_one_task():
+    return "done"
