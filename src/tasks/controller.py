@@ -17,8 +17,8 @@ def create_task(body:TaskSchema, db:Session, user:UserModel):
 
     return new_task
 
-def get_all_tasks(db:Session, user:UserModel):
-    all_tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()
+def get_all_tasks(skip:int, limit:int, db:Session, user:UserModel):
+    all_tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).offset(skip).limit(limit).all()
 
     return{
         "msg": "All Tasks",

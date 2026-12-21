@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from src.tasks import controller
 from src.tasks.dtos import TaskSchema, TaskResponseSchema, TaskUpdateSchema
 from src.utils.db import get_db
@@ -12,8 +12,8 @@ def create_task(body:TaskSchema, db=Depends(get_db), user=Depends(is_authenticat
     return controller.create_task(body, db, user)
 
 @task_routes.get("/get_all")
-def get_all_tasks(db=Depends(get_db), user=Depends(is_authenticated)):
-    return controller.get_all_tasks(db, user)
+def get_all_tasks(skip:int=Query(0,ge=0), limit:int=Query(10,ge=1,le=100), db=Depends(get_db), user=Depends(is_authenticated)):
+    return controller.get_all_tasks(skip, limit, db, user)
 
 @task_routes.get("/get_one/{task_id}")
 def get_one_task(task_id:int, db=Depends(get_db), user=Depends(is_authenticated)):
