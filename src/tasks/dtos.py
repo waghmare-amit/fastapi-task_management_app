@@ -11,3 +11,8 @@ class TaskResponseSchema(BaseModel):
     description : str | None
     is_completed : bool
     user_id : int
+
+class TaskUpdateSchema(BaseModel):
+    title : str | None = Field(default=None, min_length=1, max_length=100)
+    description : str | None = Field(default=None, max_length=500)
+    is_completed : bool | None = None
