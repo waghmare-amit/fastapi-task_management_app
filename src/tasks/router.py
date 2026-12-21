@@ -19,7 +19,7 @@ def get_all_tasks(db=Depends(get_db), user=Depends(is_authenticated)):
 def get_one_task(task_id:int, db=Depends(get_db), user=Depends(is_authenticated)):
     return controller.get_one_task(task_id, db, user)
 
-@task_routes.put("/update/{task_id}", response_model=TaskResponseSchema)
+@task_routes.patch("/update/{task_id}", response_model=TaskResponseSchema)
 def update_task(body:TaskUpdateSchema, task_id:int, db=Depends(get_db), user=Depends(is_authenticated)):
     return controller.update_task(body, task_id, db, user)
 
