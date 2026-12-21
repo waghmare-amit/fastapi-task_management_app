@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from src.tasks import controller
-from src.tasks.dtos import TaskSchema, TaskResponseSchema
+from src.tasks.dtos import TaskSchema, TaskResponseSchema, TaskUpdateSchema
 from src.utils.db import get_db
 from src.utils.helpers import is_authenticated
 from typing import List
@@ -20,7 +20,7 @@ def get_one_task(task_id:int, db=Depends(get_db), user=Depends(is_authenticated)
     return controller.get_one_task(task_id, db, user)
 
 @task_routes.put("/update/{task_id}", response_model=TaskResponseSchema)
-def update_task(body:TaskSchema, task_id:int, db=Depends(get_db), user=Depends(is_authenticated)):
+def update_task(body:TaskUpdateSchema, task_id:int, db=Depends(get_db), user=Depends(is_authenticated)):
     return controller.update_task(body, task_id, db, user)
 
 @task_routes.delete("/delete/{task_id}")

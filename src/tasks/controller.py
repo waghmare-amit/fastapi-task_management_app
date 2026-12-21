@@ -1,6 +1,6 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from src.tasks.dtos import TaskSchema
+from src.tasks.dtos import TaskSchema, TaskUpdateSchema
 from src.user.models import UserModel
 from src.tasks.models import TaskModel
 
@@ -37,7 +37,7 @@ def get_one_task(task_id:int, db:Session, user:UserModel):
 
     return one_task
 
-def update_task(body:TaskSchema, task_id:int, db:Session, user:UserModel):
+def update_task(body:TaskUpdateSchema, task_id:int, db:Session, user:UserModel):
     one_task = db.query(TaskModel).get(task_id)
 
     if not one_task:
@@ -46,7 +46,7 @@ def update_task(body:TaskSchema, task_id:int, db:Session, user:UserModel):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
     
 
-    body_data = body.model_dump(exclude_unset=True)
+    body_data = body.model_dump(exclude_unset=True, exclude_none=True)
 
     for field, value in body_data.items():
         setattr(one_task, field, value)
