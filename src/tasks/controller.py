@@ -20,11 +20,11 @@ def create_task(body:TaskSchema, db:Session, user:UserModel):
     return new_task
 
 def get_all_tasks(db:Session, user:UserModel):
-    data = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()
+    all_tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()
 
     return{
         "msg": "All Tasks",
-        "data": data
+        "data": all_tasks
     }
 
 def get_one_task(task_id:int, db:Session):
