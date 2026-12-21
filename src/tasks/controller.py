@@ -49,4 +49,7 @@ def update_task(body:TaskSchema, task_id:int, db:Session, user:UserModel):
     db.refresh(one_task)
 
     return one_task
+
+def delete_task(task_id:int):
+    return "done"
     

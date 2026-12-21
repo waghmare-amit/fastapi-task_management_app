@@ -22,3 +22,7 @@ def get_one_task(task_id:int, db=Depends(get_db)):
 @task_routes.put("/update/{task_id}", response_model=TaskResponseSchema)
 def update_task(body:TaskSchema, task_id:int, db=Depends(get_db), user=Depends(is_authenticated)):
     return controller.update_task(body, task_id, db, user)
+
+@task_routes.delete("/delete/{task_id}")
+def delete_task(task_id:int):
+    return controller.delete_task(task_id)
