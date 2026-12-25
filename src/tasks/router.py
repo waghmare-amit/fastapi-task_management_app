@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 from src.tasks import controller
 from src.tasks.dtos import TaskSchema, TaskResponseSchema, TaskUpdateSchema
 from src.utils.db import get_db
@@ -7,7 +7,7 @@ from typing import List
 
 task_routes = APIRouter(prefix="/tasks")
 
-@task_routes.post("/create", response_model=TaskResponseSchema)
+@task_routes.post("/create", response_model=TaskResponseSchema, status_code=status.HTTP_201_CREATED)
 def create_task(body:TaskSchema, db=Depends(get_db), user=Depends(is_authenticated)):
     return controller.create_task(body, db, user)
 
