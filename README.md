@@ -32,19 +32,32 @@ main.py
 6. Run `fastapi dev main.py`
 7. Open `http://127.0.0.1:8000/docs`
 
+## Run with Docker
+1. Copy `.env.example` to `.env` and set `SECRET_KEY`.
+2. Run `docker compose up --build`
+3. Open `http://localhost:8000/docs` (not `0.0.0.0`).
+4. Stop with `docker compose down`. Add `-v` to delete the database data.
+
 ## Environment Variables
 | Variable | Description |
 |---|---|
 | DB_CONNECTION | PostgreSQL URL (`postgresql+psycopg2://user:password@host:port/db`) |
-| SECRET_KEY | Random string used to sign JWTs |
+| SECRET_KEY | Random string used to sign JWTs. Generate with `python -c "import secrets; print(secrets.token_hex(32))"` |
 | ALGORITHM | JWT signing  algorithm (`HS256`) |
-| EXP_TIME | Token lifetime in minutes |
+| EXP_TIME | Token lifetime in minutes (for example `30`) |
+| TEST_DB_CONNECTION | Only needed to run tests |
 
 ## Authentication Flow
 1. `POST /user/register` creates an account.
 2. `POST /user/login` returns an access token.
 3. Send the token on protected routes: `Authorization: Bearer <token>`.
 4. Missing, invalid, or expired tokens return `401`.
+
+## Using the API in /docs
+1. Call `POST /user/register`, then `POST /user/login`.
+2. Copy the token from response (no quotes, no `Bearer` prefix).
+3. Click **Authorize**, paste the token, click **Authorize**, then **Close**.
+4. Call any protected route.
 
 ## Endpoints
 | Method | Path | Auth | Description |
@@ -57,6 +70,14 @@ main.py
 | GET | /tasks/get_one/{task_id} | Yes | Get one task |
 | PATCH | /tasks/update/{task_id} | Yes | Update a task (partial) |
 | DELETE | /tasks/delete/{task_id} | Yes | Delete a task |
+
+## Running Tests
+1. Create a test database: `CREATE DATABASE taskdb_test;`
+2. Set `TEST_DB_CONNECTION` in `.env` (it must be a different database from `DATABASE_CONNECTION`).
+3. Install pytest: `pip install pytest`
+4. Run `pytest -v` from the project root.
+
+Tests use a separate database, which is created and dropped around every test.
 
 ## Example Requests
 
@@ -78,4 +99,4 @@ main.py
 - Response shcemas control exactly which fields leave the API.
 
 ## Future Improvements
-Test (pytest), Docker, Alembic migrations, deployment.
+Alembic migrations, Github Actions CI, deployment.
