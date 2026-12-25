@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, status
 from src.user import controller
 from src.user.dtos import UserSchema, UserResponseSchema, LoginSchema
 from src.utils.db import get_db
@@ -7,7 +7,7 @@ from src.utils import helpers
 
 user_routes = APIRouter(prefix="/user")
 
-@user_routes.post("/register", response_model=UserResponseSchema)
+@user_routes.post("/register", response_model=UserResponseSchema, status_code=status.HTTP_201_CREATED)
 def register_user(body:UserSchema, db=Depends(get_db)):
     return controller.register_user(body, db)
 
