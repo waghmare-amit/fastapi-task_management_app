@@ -31,16 +31,16 @@ def get_one_task(task_id:int, db:Session, user:UserModel):
     if not one_task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task ID not found")
     if one_task.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="You are unauthorized")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task ID not found")
 
     return one_task
 
 def update_task(body:TaskUpdateSchema, task_id:int, db:Session, user:UserModel):
     one_task = db.get(TaskModel, task_id)
     if not one_task:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task ID not found")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     if one_task.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     
 
     body_data = body.model_dump(exclude_unset=True, exclude_none=True)
@@ -56,9 +56,9 @@ def delete_task(task_id:int, db:Session, user:UserModel):
     one_task = db.get(TaskModel, task_id)
 
     if not one_task:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task ID not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     if one_task.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
 
     db.delete(one_task)
     db.commit()
