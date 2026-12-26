@@ -1,3 +1,5 @@
+![Tests](https://github.com/waghmare-amit/fastapi-task_management_app/actions/workflows/tests.yml/badge.svg)
+
 # Task Management App
 
 A REST API for managing personal tasks, built with FastAPI and PostgreSQL.
