@@ -1,6 +1,11 @@
+# Task Management App
+
 ![Tests](https://github.com/waghmare-amit/fastapi-task_management_app/actions/workflows/tests.yml/badge.svg)
 
-# Task Management App
+**Live demo:** [fastapi-task-management-app.onrender.com/docs](https://fastapi-task-management-app.onrender.com/docs)
+*(Free tier, the first request may take a minute to wake up.)*
+
+![Live docs](docs/images/live-docs.png)
 
 A REST API for managing personal tasks, built with FastAPI and PostgreSQL.
 Users register, log in to get a JWT, and manage only their own tasks.
