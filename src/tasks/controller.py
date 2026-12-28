@@ -17,10 +17,12 @@ def create_task(body:TaskSchema, db:Session, user:UserModel):
 
     return new_task
 
-def get_all_tasks(skip:int, limit:int, is_completed:bool, db:Session, user:UserModel):
+def get_all_tasks(skip:int, limit:int, is_completed:bool|None, search:str|None,db:Session, user:UserModel):
     query = db.query(TaskModel).filter(TaskModel.user_id == user.id)
     if is_completed is not None:
         query = query.filter(TaskModel.is_completed == is_completed)
+    if search:
+        query = query.filter(TaskModel.title.ilike(f"%{search}%"))
     all_tasks = query.order_by(TaskModel.created_at.desc()).offset(skip).limit(limit).all()
 
     return all_tasks
