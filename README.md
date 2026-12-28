@@ -114,7 +114,7 @@ Tests use a separate database, which is created and dropped around every test. G
 ![Login user](docs/images/login.png)
 
 ### Create task
-![Create a task with Bearer token](docs/images/create_task.png)
+![Create a task with Bearer token](docs/images/create-task.png)
 
 ### Request without token
 ![Delete without token returns 401](docs/images/delete-no-token-401.png)
