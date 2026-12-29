@@ -21,6 +21,7 @@ services:
       SECRET_KEY: ${SECRET_KEY}
       ALGORITHM: HS256
       EXP_TIME: 30
+      REFRESH_EXP_TIME: 7
     depends_on:
       db:
         condition: service_healthy
