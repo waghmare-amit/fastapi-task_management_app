@@ -1,4 +1,4 @@
-from fastapi import HTTPException, status
+from fastapi import HTTPException, status, BackgroundTasks
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from src.user.dtos import UserSchema, LoginSchema, RefreshSchema
@@ -18,7 +18,7 @@ def get_password_hash(password):
 def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
 
-async def register_user(body:UserSchema, db:Session):
+async def register_user(body:UserSchema, bg_task:BackgroundTasks, db:Session):
     is_user = db.query(UserModel).filter(UserModel.username == body.username).first()
     if is_user:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already exists")
@@ -43,7 +43,7 @@ async def register_user(body:UserSchema, db:Session):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username or email already exists")
     db.refresh(new_user)
 
-    await send_welcome_email([new_user.email])
+    bg_task.add_task(send_welcome_email, [new_user.email])
 
     return new_user
 
