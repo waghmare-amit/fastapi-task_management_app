@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request, status
 from src.user import controller
-from src.user.dtos import UserSchema, UserResponseSchema, LoginSchema
+from src.user.dtos import UserSchema, UserResponseSchema, LoginSchema, RefreshSchema, TokenResponseSchema
 from src.utils.db import get_db
 from src.utils.helpers import is_authenticated
 from src.utils import helpers
@@ -18,3 +18,7 @@ def login_user(body:LoginSchema, db=Depends(get_db)):
 @user_routes.get("/is_auth", response_model=UserResponseSchema)
 def is_authenticated(user=Depends(is_authenticated)):
     return user
+
+@user_routes.post("/refresh", response_model=TokenResponseSchema)
+def refresh_access_token(body:RefreshSchema, db=Depends(get_db)):
+    return controller.refresh_access_token(body, db)

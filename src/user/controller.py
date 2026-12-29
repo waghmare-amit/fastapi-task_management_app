@@ -1,12 +1,14 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from src.user.dtos import UserSchema, LoginSchema
+from src.user.dtos import UserSchema, LoginSchema, RefreshSchema
 from src.user.models import UserModel
 from src.utils.helpers import create_token
 from pwdlib import PasswordHash
 from src.utils.settings import settings
 from datetime import timedelta
+import jwt
+from jwt.exceptions import InvalidTokenError
 
 
 password_hash = PasswordHash.recommended()
@@ -52,3 +54,25 @@ def login_user(body:LoginSchema, db:Session):
 
     return {"access_token": access_token,"refresh_token": refresh_token, "token_type": "bearer"}
 
+def refresh_access_token(body:RefreshSchema, db:Session):
+    unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
+
+    try:
+        data = jwt.decode(body.refresh_token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    except InvalidTokenError:
+        raise unauthorized
+
+    if data.get("type") != "refresh":
+        raise unauthorized
+
+    user_id = data.get("_id")
+    if user_id is None:
+        raise unauthorized
+
+    user = db.get(UserModel, user_id)
+    if not user:
+        raise unauthorized
+
+    new_access_token = create_token(user_id, "access", timedelta(minutes=settings.EXP_TIME))
+
+    return {"access_token": new_access_token, "token_type": "bearer"}
