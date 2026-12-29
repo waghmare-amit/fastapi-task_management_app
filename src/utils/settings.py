@@ -9,5 +9,10 @@ class Settings(BaseSettings):
     EXP_TIME : int
     REFRESH_EXP_TIME : int = 7
     TEST_DB_CONNECTION : str | None = None
+    MAIL_USERNAME : str | None = None
+    MAIL_PASSWORD : str | None = None
+    MAIL_FROM : str | None = None
+    MAIL_SERVER : str | None = None
+    MAIL_PORT : int = 465
 
 settings = Settings()
