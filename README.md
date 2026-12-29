@@ -8,13 +8,13 @@
 ![Live docs](docs/images/live-docs.png)
 
 A REST API for managing personal tasks, built with FastAPI and PostgreSQL.
-Users register, log in to get a JWT, and manage only their own tasks.
+Users register, log in to get JWTs, and manage only their own tasks.
 
 ## Features
 - User registration with Argon2 password hashing
-- JWT authentication (Bearer token with expiry)
+- JWT authentication with short-lived access tokens and long-lived refresh tokens
 - Task CRUD with per-user ownership checks
-- Pagination, status filter, and newest-first sorting on the task list
+- Pagination, status filter, title search, and newest-first sorting on the task list
 - Database migrations with Alembic
 - Automated tests with pytest, run on every push by GitHub Actions
 - Docker and docker-compose setup
@@ -29,7 +29,7 @@ Python, FastAPI, SQLAlchemy, PostgreSQL, Alembic, Pydantic, PyJWT, pwdlib (Argon
 src/
     user/   router, controller, models, schemas
     tasks/  router, controller, models, schemas
-    utils/  db, settings, helper (auth dependency)
+    utils/  db, settings, helper (auth dependency, token builder)
 alembic/    migration environment and versions
 tests/      conftest, user and task tests
 main.py
@@ -58,7 +58,8 @@ main.py
 | DB_CONNECTION | PostgreSQL URL (`postgresql+psycopg2://user:password@host:port/db`) |
 | SECRET_KEY | Random string used to sign JWTs. Generate with `python -c "import secrets; print(secrets.token_hex(32))"` |
 | ALGORITHM | JWT signing algorithm (`HS256`) |
-| EXP_TIME | Token lifetime in minutes (for example `30`) |
+| EXP_TIME | Access token lifetime in minutes (for example `30`) |
+| REFRESH_EXP_TIME | Refresh token lifetime in days (default `7`) |
 | TEST_DB_CONNECTION | Only needed to run tests |
 
 ## Database Migrations
@@ -75,24 +76,27 @@ Docker and the Render deployment run `alembic upgrade head` on startup.
 
 ## Authentication Flow
 1. `POST /user/register` creates an account.
-2. `POST /user/login` returns an access token.
-3. Send the token on protected routes: `Authorization: Bearer <token>`.
-4. Missing, invalid, or expired tokens return `401`.
+2. `POST /user/login` returns an `access_token` and a `refresh_token`.
+3. Send the access token on protected routes: `Authorization: Bearer <access_token>`.
+4. When the access token expires, send the refresh token to `POST /user/refresh` to get a new access token.
+5. Missing, invalid, or expired tokens return `401`. A refresh token cannot be used on protected routes, and an access token cannot be used to refresh.
 
 ## Using the API in /docs
 1. Call `POST /user/register`, then `POST /user/login`.
-2. Copy the token from the response (no quotes, no `Bearer ` prefix).
+2. Copy the `access_token` from the response (no quotes, no `Bearer ` prefix).
 3. Click **Authorize**, paste the token, click **Authorize**, then **Close**.
 4. Call any protected route.
+5. When the token expires, call `POST /user/refresh` with the `refresh_token`, then authorize again with the new `access_token`.
 
 ## Endpoints
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | POST | /user/register | No | Create a user (201) |
-| POST | /user/login | No | Get an access token |
+| POST | /user/login | No | Get an access token and a refresh token |
+| POST | /user/refresh | No (refresh token in body) | Get a new access token |
 | GET | /user/is_auth | Yes | Returns the current user |
 | POST | /tasks/create | Yes | Create a task (201) |
-| GET | /tasks/get_all | Yes | List your tasks (`skip`, `limit`, `is_completed`), returns a plain list |
+| GET | /tasks/get_all | Yes | List your tasks, newest first (`skip`, `limit`, `is_completed`, `search`), returns a plain list |
 | GET | /tasks/get_one/{task_id} | Yes | Get one task |
 | PATCH | /tasks/update/{task_id} | Yes | Update a task (partial) |
 | DELETE | /tasks/delete/{task_id} | Yes | Delete a task |
@@ -124,7 +128,8 @@ Tests use a separate database, which is created and dropped around every test. G
 - Passwords are stored only as Argon2 hashes and never returned.
 - Response schemas control exactly which fields leave the API.
 - Tests override the database dependency, so they never touch real data.
+- Access and refresh tokens carry a `type` claim that is checked on every route.
 - Tokens are stateless JWTs, so they cannot be revoked before they expire.
 
 ## Future Improvements
-Refresh tokens, task search by title, `created_at` in the task response, welcome email.
+Welcome email, refresh token revocation (store hashed refresh tokens in a table and rotate them).
