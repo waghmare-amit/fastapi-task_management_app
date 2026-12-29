@@ -31,6 +31,7 @@ jobs:
       SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
       ALGORITHM: HS256
       EXP_TIME: "30"
+      REFRESH_EXP_TIME: "7"
 
     steps:
       - name: Check out code
