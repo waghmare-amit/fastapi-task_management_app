@@ -17,3 +17,10 @@ class UserResponseSchema(BaseModel):
 class LoginSchema(BaseModel):
     username : str
     password : str
+
+class RefreshSchema(BaseModel):
+    refresh_token : str
+
+class TokenResponseSchema(BaseModel):
+    access_token : str
+    token_type : str
