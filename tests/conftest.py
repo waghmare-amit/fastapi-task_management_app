@@ -41,6 +41,6 @@ def make_auth_headers(client):
             "email": email,
         })
         res = client.post("/user/login", json={"username": username, "password": password})
-        token = res.json()["token"]
-        return {"Authorization": f"Bearer {token}"}
+        access_token = res.json()["access_token"]
+        return {"Authorization": f"Bearer {access_token}"}
     return _make

@@ -1,12 +1,12 @@
-from fastapi import HTTPException, status, Request
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from src.user.dtos import UserSchema, LoginSchema
 from src.user.models import UserModel
+from src.utils.helpers import create_token
 from pwdlib import PasswordHash
-import jwt
 from src.utils.settings import settings
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 
 password_hash = PasswordHash.recommended()
@@ -44,13 +44,11 @@ def register_user(body:UserSchema, db:Session):
 
 def login_user(body:LoginSchema, db:Session):
     user = db.query(UserModel).filter(UserModel.username == body.username).first()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong username")
-    if not verify_password(body.password, user.hashed_password):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong password")
+    if not user or not verify_password(body.password, user.hashed_password):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
 
-    exp_time = datetime.now() + timedelta(minutes=settings.EXP_TIME)
-    token = jwt.encode({"_id":user.id, "exp":exp_time}, settings.SECRET_KEY, settings.ALGORITHM)
+    access_token = create_token(user_id=user.id, token_type="access", lifetime=timedelta(minutes=settings.EXP_TIME))
+    refresh_token = create_token(user_id=user.id, token_type="refresh", lifetime=timedelta(days=settings.REFRESH_EXP_TIME))
 
-    return {"token": token}
+    return {"access_token": access_token,"refresh_token": refresh_token, "token_type": "bearer"}
 
