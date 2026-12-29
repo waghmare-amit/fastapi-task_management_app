@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Request, status, Depends
+from fastapi import HTTPException, status, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 import jwt
@@ -10,26 +10,27 @@ from datetime import datetime, timedelta, timezone
 
 bearer_scheme = HTTPBearer()
 
-def is_authenticated(credentials:HTTPAuthorizationCredentials=Depends(bearer_scheme), db=Depends(get_db)):
+def is_authenticated(credentials:HTTPAuthorizationCredentials=Depends(bearer_scheme), db:Session=Depends(get_db)):
+    unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
+
+    token = credentials.credentials
     try:
-        token = credentials.credentials
-        if not token:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
-
-        data = jwt.decode(token, settings.SECRET_KEY, settings.ALGORITHM)
-
-        if data.get("type") != "access":
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
-
-        user_id = data.get("_id")
-        user = db.query(UserModel).filter(UserModel.id == user_id).first()
-        if not user:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
-        
-        return user
-    
+        data = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except InvalidTokenError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You are unauthorized")
+            raise unauthorized
+
+    if data.get("type") != "access":
+        raise unauthorized
+
+    user_id = data.get("_id")
+    if user_id is None:
+        raise unauthorized
+    
+    user = db.get(UserModel, user_id)
+    if not user:
+        raise unauthorized
+    
+    return user
 
 
 def create_token(user_id:int, token_type:str, lifetime:timedelta):
