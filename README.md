@@ -20,6 +20,7 @@ Users register, log in to get JWTs, and manage only their own tasks.
 - Docker and docker-compose setup
 - Deployed on Render
 - Auto-generated API docs at `/docs`
+- Welcome email sent in the background after registration (optional, SMTP)
 
 ## Tech Stack
 Python, FastAPI, SQLAlchemy, PostgreSQL, Alembic, Pydantic, PyJWT, pwdlib (Argon2), pytest, Docker, GitHub Actions
@@ -61,6 +62,17 @@ main.py
 | EXP_TIME | Access token lifetime in minutes (for example `30`) |
 | REFRESH_EXP_TIME | Refresh token lifetime in days (default `7`) |
 | TEST_DB_CONNECTION | Only needed to run tests |
+| MAIL_USERNAME | Optional. SMTP username (Gmail address). If unset, no email is sent |
+| MAIL_PASSWORD | Optional. SMTP password (for Gmail, an App Password, never your normal password) |
+| MAIL_FROM | Optional. Sender address |
+| MAIL_SERVER | Optional. SMTP host (for example `smtp.gmail.com`) |
+| MAIL_PORT | Optional. SMTP port, default `465` (implicit SSL) |
+
+## Welcome Email
+After registration, a welcome email is sent in a background task, so the response is never delayed.
+If the mail variables are not set, or sending fails, registration still succeeds.
+
+Note: the email works locally with SMTP. Render's free tier blocks outbound SMTP, so it is skipped in the live demo.
 
 ## Database Migrations
 The schema is managed by Alembic. `create_all` is not used.
@@ -132,4 +144,4 @@ Tests use a separate database, which is created and dropped around every test. G
 - Tokens are stateless JWTs, so they cannot be revoked before they expire.
 
 ## Future Improvements
-Welcome email, refresh token revocation (store hashed refresh tokens in a table and rotate them).
+Refresh token revocation (store hashed refresh tokens in a table and rotate them), email through an HTTP API for hosts that block SMTP.
