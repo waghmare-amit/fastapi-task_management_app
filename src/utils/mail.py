@@ -28,5 +28,5 @@ async def send_welcome_email(emails:List[str]):
             subtype=MessageType.html,
         )
         await FastMail(conf).send_message(message)
-    except Exception:
-        logger.exception("Failed to send welcome email")
+    except Exception as e:
+        logger.error("Failed to send welcome email: %s", e)
