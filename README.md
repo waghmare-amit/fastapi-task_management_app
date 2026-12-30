@@ -36,6 +36,33 @@ tests/      conftest, user and task tests
 main.py
 ```
 
+## Architecture
+Each request passes through the same layers:
+
+```mermaid
+flowchart LR
+    Client --> Router
+    Router -->|Depends: is_authenticated| Auth[Auth helper: verify JWT, load user]
+    Router --> Controller
+    Controller --> Models[SQLAlchemy models]
+    Models --> DB[(PostgreSQL)]
+    Router -->|response_model| Client
+```
+
+| Layer | Folder | Responsibility |
+|---|---|---|
+| Router | `src/*/router.py` | Defines endpoints, validates input with schemas, injects dependencies |
+| Auth helper | `src/utils/helper.py` | Verifies the access token and returns the current user |
+| Controller | `src/*/controller.py` | Business logic: ownership checks, hashing, queries |
+| Models | `src/*/models.py` | SQLAlchemy table definitions |
+| Schemas | `src/*/dtos.py` | Request and response shapes, so internal fields never leak |
+| Utils | `src/utils/` | Settings, database session (`get_db`), token builder |
+
+Request flow for `GET /tasks/get_one/5`:
+1. The router receives the request and `Depends(is_authenticated)` verifies the Bearer token.
+2. The controller looks up the task by id **and** the current user's id.
+3. No match returns `404`. A match is returned through `TaskResponseSchema`.
+
 ## Setup (local)
 1. Clone the repo and enter the folder.
 2. Create and activate a virtual environment:
